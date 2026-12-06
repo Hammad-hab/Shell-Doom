@@ -1,3 +1,5 @@
+RESET='\033[0m'
+
 init_scr() {
     old_term=$(stty -g)
     stty -echo -icanon min 0 time 0
@@ -8,7 +10,7 @@ get_scr_size() {
 }
 
 set_cursor_position() {
-    printf '\033[%d;%dH' "$1" "$2"
+    printf '\033[%d;%dH' "$2" "$1"
 }
 
 clear_screen() {
@@ -34,12 +36,72 @@ clean_up() {
     reset_style
 }
 
+text_centre_nl() {
+    local text="$1"
+    local screenw="$2"
+    local color="$3"
+    
+    local line
+    local maxw=0
+
+    while IFS= read -r line; do
+        (( ${#line} > maxw )) && maxw=${#line}
+    done <<< "$text"
+
+    local padding=$(( (screenw - maxw) / 2 ))
+
+    while IFS= read -r line; do
+        printf "%b%*s%s%b\n" "$color" "$padding" "" "$line" "$RESET"
+    done <<< "$text"
+}
+
 spawn_btn() {
     local x="$1"
     local y="$2"
     local text="$3"
+    local highlighted="$4"
+    local width=$((${#text} + 2))
 
-    set_cursor_position $y $x
-    printf "%s" "$text"
+    set_cursor_position "$x" "$y"
+
+    if [ "$highlighted" = "true" ]; then
+        printf "╔"
+        printf '─%.0s' $(seq 1 "$width")
+        printf "╗"
+    
+        set_cursor_position "$x" $((y + 1))
+        printf "%b║ %s ║%b" "\e[47m" "$text" "$RESET"
+        
+    
+        set_cursor_position "$x" $((y + 2))
+        printf "╚"
+        printf '─%.0s' $(seq 1 "$width")
+        printf "╝"
+    else
+        printf "┌"
+        printf '─%.0s' $(seq 1 "$width")
+        printf "┐"
+    
+        set_cursor_position "$x" $((y + 1))
+        printf "│ %s │" "$text"
+    
+        set_cursor_position "$x" $((y + 2))
+        printf "└"
+        printf '─%.0s' $(seq 1 "$width")
+        printf "┘"
+    fi
 }
 
+spawn_center_btn() {
+    local y="$1"
+    local text="$2"
+    local highlight="$3"
+
+    local term_width
+    term_width=$(tput cols)
+
+    local btn_width=$((${#text} + 4))
+    local x=$(((term_width - btn_width) / 2 + 1))
+
+    spawn_btn "$x" "$y" "$text" "$highlight"
+}
