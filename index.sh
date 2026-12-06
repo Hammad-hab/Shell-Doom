@@ -1,6 +1,7 @@
 . ui.sh
 . title.sh
 . formatting.sh
+. renderer.sh
 
 init_scr
 hide_cursor
@@ -75,6 +76,7 @@ main()
             '') # Enter
                 case "$HIGHLIGHTINDEX" in
                     '0') # Start BTN
+                        start
                     ;;
                     '1') # Credit BTN 
                         draw_credits

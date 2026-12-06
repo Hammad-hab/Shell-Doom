@@ -1,4 +1,4 @@
-RESET='\033[0m'
+. formatting.sh
 
 init_scr() {
     old_term=$(stty -g)
@@ -65,18 +65,28 @@ spawn_btn() {
     set_cursor_position "$x" "$y"
 
     if [ "$highlighted" = "true" ]; then
-        printf "╔"
-        printf '─%.0s' $(seq 1 "$width")
-        printf "╗"
+        printf "%b╔%b" "$BG_WHITE$FG_BLACK" "$RESET"
+        
+        printf "%b" "$BG_WHITE$FG_BLACK"
+        for ((i=0; i<width; i++)); do
+            printf "─"
+        done
+        printf "%b" "$RESET"
+        
+        printf "%b╗%b" "$BG_WHITE$FG_BLACK" "$RESET"
     
         set_cursor_position "$x" $((y + 1))
-        printf "%b║ %s ║%b" "\e[47m" "$text" "$RESET"
+        printf "%b║ %s ║%b" "$BG_WHITE$FG_BLACK" "$text" "$RESET"
         
     
         set_cursor_position "$x" $((y + 2))
-        printf "╚"
-        printf '─%.0s' $(seq 1 "$width")
-        printf "╝"
+        printf "%b╚%b" "$BG_WHITE$FG_BLACK" "$RESET"
+        printf "%b" "$BG_WHITE$FG_BLACK"
+        for ((i=0; i<width; i++)); do
+            printf "─"
+        done
+        printf "%b" "$RESET"
+        printf "%b╝%b" "$BG_WHITE$FG_BLACK" "$RESET"
     else
         printf "┌"
         printf '─%.0s' $(seq 1 "$width")
