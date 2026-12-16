@@ -32,4 +32,6 @@ function load(file, texture, tidx) {
     }
 
     close(file)
+
+    return row
 }

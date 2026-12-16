@@ -12,8 +12,7 @@ BEGIN {
     H = argh
     n = split(rawMap, map, "\n")
     
-    texWidth = 64
-    texHeight = 64
+   
     posX = 12.5
     posY = 10.5
 
@@ -27,13 +26,14 @@ BEGIN {
     
    
 
-    load("textures/brick.shmap", texture, 0)
+    texWidth = load("textures/brick.shmap", texture, 0)
     load("textures/concrete.shmap", texture, 1)
     load("textures/tiles.shmap", texture, 2)
     load("textures/wood.shmap", texture, 3)
     load("textures/rust.shmap",texture,  4)
 
- 
+    texHeight = texWidth
+    
     while (1) {
         key = ""
         r = (getline key < "/dev/tty")
