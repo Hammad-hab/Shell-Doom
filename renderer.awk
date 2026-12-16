@@ -350,25 +350,18 @@ BEGIN {
             }
         }
 
-        printf "\033[H"
+        frame = "\033[H"
 
         for (y = 0; y < H; y += 2) {
             for (x = 0; x < W; x++) {
-                printf "\033[38;2;%d;%d;%dm",
-                    screen[y, x, "r"],
-                    screen[y, x, "g"],
-                    screen[y, x, "b"]
-
-                printf "\033[48;2;%d;%d;%dm",
-                    screen[y+1, x, "r"],
-                    screen[y+1, x, "g"],
-                    screen[y+1, x, "b"]
-
-                printf "▀"
+                frame = frame sprintf("\033[38;2;%d;%d;%dm", screen[y,x,"r"], screen[y,x,"g"], screen[y,x,"b"])
+                frame = frame sprintf("\033[48;2;%d;%d;%dm▀", screen[y+1,x,"r"], screen[y+1,x,"g"], screen[y+1,x,"b"])
             }
-            printf "\033[0m"
+
+            frame = frame "\033[0m\n"
         }
 
+        printf "%s", frame
         fflush()
     }
 
