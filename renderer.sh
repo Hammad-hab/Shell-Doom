@@ -9,8 +9,6 @@ start()
     size=$(stty size < /dev/tty)
     read -r height width <<< "$size"
     height=$(awk -v h="$height" 'BEGIN {printf "%d", h*2.0}')
-    inlinedMap=$(inline map)
-    echo "$inlinedMap"
-    awk -v argw="$width" -v argh="$height" -v rawMap="$inlinedMap" -f textures/load_texture.awk -f renderer.awk
+    awk -v argw="$width" -v argh="$height" -v rawMap="$(inline TSTMAP1)" -f textures/load_texture.awk -f renderer.awk
 }
 
