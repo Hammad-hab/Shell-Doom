@@ -35,3 +35,32 @@ function load(file, texture, tidx) {
 
     return row
 }
+
+function load_rect(file, texture, tidx, dim) {
+    row = 0
+    cols = 0
+    while ((getline line < file) > 0) {
+
+        if (line == "")
+            continue
+
+        n = split(line, colors, " ")
+        cols = n
+        for (col = 0; col < n; col++) {
+            hex = colors[col + 1]
+
+            r = hex2dec(substr(hex, 1, 2))
+            g = hex2dec(substr(hex, 3, 2))
+            b = hex2dec(substr(hex, 5, 2))
+
+            texture[tidx, row, col] = r "," g "," b
+        }
+
+        row++
+    }
+
+    close(file)
+
+    dim[0] = cols
+    dim[1] = row
+}

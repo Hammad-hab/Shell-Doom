@@ -35,6 +35,10 @@ BEGIN {
     load("textures/wood.shmap", texture, 3)
     load("textures/rust.shmap",texture,  4)
 
+    load_rect("textures/gun.shmap", gun, 0, gunDim) 
+
+    TRANSPARENT="254,0,253"
+
     texHeight = texWidth
 
     while (1) {
@@ -169,7 +173,31 @@ BEGIN {
             texStep = texHeight / lineHeight
             texPos = (drawStart - H/2 + lineHeight/2) * texStep
 
+            gunScale = (H * 0.5) / gunDim[1]    
+            if (gunScale > 1) gunScale = 1       
+            gunW = int(gunDim[0] * gunScale)
+            gunH = int(gunDim[1] * gunScale)
+            gunXStart = int((W - gunW) / 2)
+            gunYStart = int(H) - gunH
+
+            
             for (y = 0; y < H; y++) {
+                if (x >= gunXStart && x < gunXStart + gunW && y >= gunYStart) {
+                        srcX = int((x - gunXStart) * gunDim[0] / gunW)
+                        srcY = int((y - gunYStart) * gunDim[1] / gunH)
+                        
+                        color = gun[0, srcX, srcY]
+                        if (color != "" && color != TRANSPARENT) {
+                            split(color, rgb, ",")
+                            r = rgb[1]
+                            g = rgb[2]
+                            b = rgb[3]
+                            screen[y, x, "r"] = r 
+                            screen[y, x, "g"] = g
+                            screen[y, x, "b"] = b
+                            continue
+                        }
+                }
                 if (y >= drawStart && y <= drawEnd) {
                     # Sample texture
                     #
@@ -209,18 +237,18 @@ BEGIN {
         }
 
         printf "\033[H"
-
+   
         for (y = 0; y < H; y += 2) {
             for (x = 0; x < W; x++) {
-                printf "\033[38;2;%d;%d;%dm",
-                    screen[y,x,"r"],
-                    screen[y,x,"g"],
-                    screen[y,x,"b"]
-
-                printf "\033[48;2;%d;%d;%dm▀",
-                    screen[y+1,x,"r"],
-                    screen[y+1,x,"g"],
-                    screen[y+1,x,"b"]
+                     printf "\033[38;2;%d;%d;%dm",
+                        screen[y,x,"r"],
+                        screen[y,x,"g"],
+                        screen[y,x,"b"]
+    
+                    printf "\033[48;2;%d;%d;%dm▀",
+                        screen[y+1,x,"r"],
+                        screen[y+1,x,"g"],
+                        screen[y+1,x,"b"]
             }
 
             printf "\033[0m"
