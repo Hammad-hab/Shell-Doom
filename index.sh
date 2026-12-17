@@ -7,6 +7,9 @@ init_scr
 hide_cursor
 
 HIGHLIGHTINDEX=0
+MAXIDX=2
+MINIDX=0
+
 draw() {
     clear_screen
     W=$(get_scr_size)
@@ -39,13 +42,49 @@ draw_credits() {
     text_centre_nl "$TITLE" "$W" "$TITLE_COLOR"
     text_centre_nl "Credits!" "$W" "$BOLD"
     text_centre_nl ""
-    
+
     text_centre_nl "Developed By: Hammad" "$W"
     text_centre_nl "Engine: Pure Bas + AWK" "$W"
     text_centre_nl "VERSION: 0.01" "$W"
     text_centre_nl ""
     text_centre_nl "Press ↑ or ↓ to go back" "$W"
- 
+
+}
+
+
+draw_levels() {
+    clear_screen
+    W=$(get_scr_size)
+    MAXIDX=3
+    text_centre_nl "$TITLE" "$W" "$TITLE_COLOR"
+
+        if [ "$HIGHLIGHTINDEX" = "0" ]; then
+
+            spawn_center_btn 16 "LVL1" "true"
+            spawn_center_btn 19 "LVL2"
+            spawn_center_btn 22 "LVL3"
+            spawn_center_btn 25 "BACK"
+
+        elif [ "$HIGHLIGHTINDEX" = "1" ]; then
+
+            spawn_center_btn 16 "LVL1"
+            spawn_center_btn 19 "LVL2" "true"
+            spawn_center_btn 22 "LVL3"
+            spawn_center_btn 25 "BACK"
+
+
+        elif [ "$HIGHLIGHTINDEX" = "2" ]; then
+            spawn_center_btn 16 "LVL1"
+            spawn_center_btn 19 "LVL2"
+            spawn_center_btn 22 "LVL3" "true"
+            spawn_center_btn 25 "BACK"
+
+        elif [ "$HIGHLIGHTINDEX" = "3" ]; then
+            spawn_center_btn 16 "LVL1"
+            spawn_center_btn 19 "LVL2"
+            spawn_center_btn 22 "LVL3"
+            spawn_center_btn 25 "BACK" "true"
+        fi
 }
 
 main()
@@ -62,27 +101,55 @@ main()
 
         case "$key" in
             '[A')
-                if (( HIGHLIGHTINDEX > 0 )); then
+                if (( HIGHLIGHTINDEX > MINIDX )); then
                     ((HIGHLIGHTINDEX--))
-                    draw
+                    if ((MAXIDX != 3)); then
+                        draw
+                    else
+                        draw_levels
+                    fi
                 fi
             ;;
             '[B')
-                if (( HIGHLIGHTINDEX < 2 )); then
+                if (( HIGHLIGHTINDEX < MAXIDX )); then
                     ((HIGHLIGHTINDEX++))
-                    draw
+                    if ((MAXIDX != 3)); then
+                        draw
+                    else
+                        draw_levels
+                    fi
                 fi
             ;;
             '') # Enter
                 case "$HIGHLIGHTINDEX" in
                     '0') # Start BTN
-                        start
+                        # start
+                        if ((MAXIDX != 3)); then
+                            draw_levels
+                        else
+                            start TSTMAP5
+                        fi
                     ;;
-                    '1') # Credit BTN 
-                        draw_credits
+                    '1') # Credit BTN
+                        if ((MAXIDX != 3)); then
+                            draw_credits
+                        else
+                            start TSTMAP6
+                        fi
                     ;;
                     '2') # Exit BTN
-                        exit
+                        if ((MAXIDX != 3)); then
+                            exit
+                        else
+                            start TSTMAP7
+                        fi
+                    ;;
+                    '3') # Exit BTN
+                        if ((MAXIDX == 3)); then
+                            MAXIDX=2
+                            HIGHLIGHTINDEX=0
+                            draw
+                        fi
                     ;;
                 esac
         esac

@@ -11,8 +11,8 @@ BEGIN {
     W = argw
     H = argh
     n = split(rawMap, map, "\n")
-    
-   
+
+
     posX = 12.5
     posY = 10.5
 
@@ -21,10 +21,13 @@ BEGIN {
 
     planeX = -0.66
     planeY = 0
-    step = 0.5
-    rotSpeed = 0.1
+    step = 0.8
+    rotSpeed = 0.3
+
+    lastTime = systime()
     
-   
+    frames = 0
+
 
     texWidth = load("textures/brick.shmap", texture, 0)
     load("textures/concrete.shmap", texture, 1)
@@ -33,7 +36,7 @@ BEGIN {
     load("textures/rust.shmap",texture,  4)
 
     texHeight = texWidth
-    
+
     while (1) {
         key = ""
         r = (getline key < "/dev/tty")
@@ -42,7 +45,7 @@ BEGIN {
         if (r > 0 && key != "") {
             k = substr(key, length(key), 1) # apparently we dont have key repeats
 
-            if (k == "w") {
+            if (k == "w" || k == "A") {
                 newX = posX + dirX * step
                 newY = posY + dirY * step
 
@@ -51,7 +54,9 @@ BEGIN {
                 if (substr(map[int(newY)], int(posX)+1, 1) == "0")
                     posY = newY
             }
-            else if (k == "s") {
+
+
+            else if (k == "s" || k == "B") {
                 newX = posX - dirX * step
                 newY = posY - dirY * step
 
@@ -60,7 +65,7 @@ BEGIN {
                 if (substr(map[int(newY)], int(posX)+1, 1) == "0")
                     posY = newY
             }
-            else if (k == "a") {
+            else if (k == "a" ||k == "D") {
                 oldDirX = dirX
                 dirX = dirX * cos(-rotSpeed) - dirY * sin(-rotSpeed);
                 dirY = oldDirX * sin(-rotSpeed) + dirY * cos(-rotSpeed);
@@ -68,7 +73,7 @@ BEGIN {
                 planeX = planeX * cos(-rotSpeed) - planeY * sin(-rotSpeed);
                 planeY = oldPlaneX * sin(-rotSpeed) + planeY * cos(-rotSpeed);
             }
-            else if (k == "d") {
+            else if (k == "d" ||k == "C")  {
                 oldDirX = dirX
                 dirX = dirX * cos(rotSpeed) - dirY * sin(rotSpeed);
                 dirY = oldDirX * sin(rotSpeed) + dirY * cos(rotSpeed);
@@ -193,6 +198,7 @@ BEGIN {
                     screen[y, x, "r"] = 80
                     screen[y, x, "g"] = 80
                     screen[y, x, "b"] = 80
+
                 }
                 else {
                     screen[y, x, "r"] = 100
@@ -202,18 +208,36 @@ BEGIN {
             }
         }
 
-        frame = "\033[H"
+        printf "\033[H"
 
         for (y = 0; y < H; y += 2) {
             for (x = 0; x < W; x++) {
-                frame = frame sprintf("\033[38;2;%d;%d;%dm", screen[y,x,"r"], screen[y,x,"g"], screen[y,x,"b"])
-                frame = frame sprintf("\033[48;2;%d;%d;%dm▀", screen[y+1,x,"r"], screen[y+1,x,"g"], screen[y+1,x,"b"])
+                printf "\033[38;2;%d;%d;%dm",
+                    screen[y,x,"r"],
+                    screen[y,x,"g"],
+                    screen[y,x,"b"]
+
+                printf "\033[48;2;%d;%d;%dm▀",
+                    screen[y+1,x,"r"],
+                    screen[y+1,x,"g"],
+                    screen[y+1,x,"b"]
             }
-            frame = frame "\033[0m\n"
+
+            printf "\033[0m"
         }
 
-        printf "%s", frame
         fflush()
+        
+        frames++
+    
+        now = systime()
+        if (now > lastTime) {
+            fps = frames / (now - lastTime)
+            printf "\033[%d;1H FPS: %.1f", H/2 + 1, fps > "/dev/tty"
+            frames = 0
+            lastTime = now
+            fflush("/dev/tty")
+        }
     }
 
 }
