@@ -8,6 +8,9 @@ function floor(x) {
 }
 
 BEGIN {
+
+    DISABLE_RENDERING=0
+    
     W = argw
     H = argh
     n = split(rawMap, map, "\n")
@@ -25,7 +28,7 @@ BEGIN {
     rotSpeed = 0.3
 
     lastTime = systime()
-    
+
     frames = 0
 
 
@@ -35,13 +38,25 @@ BEGIN {
     load("textures/wood.shmap", texture, 3)
     load("textures/rust.shmap",texture,  4)
 
-    load_rect("textures/gun.shmap", gun, 0, gunDim) 
+    load_rect("textures/gun.shmap", gun, 0, gunDim)
+    load_rect("textures/gun-fire.shmap", gunFire, 0, gunFireDim)
 
     TRANSPARENT="254,0,253"
 
     texHeight = texWidth
 
+    ISSHOOTING=0
+    SHOOTING_CLEAR_COUNTER=0
+    MAX_COUNTER=1
     while (1) {
+        if (ISSHOOTING==1) {
+            if (SHOOTING_CLEAR_COUNTER <= MAX_COUNTER) {
+                SHOOTING_CLEAR_COUNTER+= 1
+            } else {
+                ISSHOOTING=0
+                SHOOTING_CLEAR_COUNTER=0
+            }
+        }
         key = ""
         r = (getline key < "/dev/tty")
         close("/dev/tty")
@@ -84,6 +99,9 @@ BEGIN {
                 oldPlaneX = planeX;
                 planeX = planeX * cos(rotSpeed) - planeY * sin(rotSpeed);
                 planeY = oldPlaneX * sin(rotSpeed) + planeY * cos(rotSpeed);
+            }
+            else if (k == "e") {
+                ISSHOOTING=1
             }
         }
 
@@ -173,26 +191,29 @@ BEGIN {
             texStep = texHeight / lineHeight
             texPos = (drawStart - H/2 + lineHeight/2) * texStep
 
-            gunScale = (H * 0.5) / gunDim[1]    
-            if (gunScale > 1) gunScale = 1       
-            gunW = int(gunDim[0] * gunScale)
-            gunH = int(gunDim[1] * gunScale)
+            gunHeightSrc = ISSHOOTING ? gunFireDim[1] : gunDim[1]
+            gunWidthSrc  = ISSHOOTING ? gunFireDim[0] : gunDim[0]
+            
+            gunScale = (H * 0.5) / gunHeightSrc
+            if (gunScale > 1) gunScale = 1
+            gunW = int(gunWidthSrc * gunScale)
+            gunH = int(gunHeightSrc * gunScale)
             gunXStart = int((W - gunW) / 2)
             gunYStart = int(H) - gunH
 
-            
+
             for (y = 0; y < H; y++) {
                 if (x >= gunXStart && x < gunXStart + gunW && y >= gunYStart) {
-                        srcX = int((x - gunXStart) * gunDim[0] / gunW)
-                        srcY = int((y - gunYStart) * gunDim[1] / gunH)
+                        srcX = int((x - gunXStart) * gunWidthSrc / gunW)
+                        srcY = int((y - gunYStart) * gunHeightSrc / gunH)
                         
-                        color = gun[0, srcX, srcY]
+                        color = ISSHOOTING ? gunFire[0, srcX, srcY] : gun[0, srcX, srcY]
                         if (color != "" && color != TRANSPARENT) {
                             split(color, rgb, ",")
                             r = rgb[1]
                             g = rgb[2]
                             b = rgb[3]
-                            screen[y, x, "r"] = r 
+                            screen[y, x, "r"] = r
                             screen[y, x, "g"] = g
                             screen[y, x, "b"] = b
                             continue
@@ -236,28 +257,30 @@ BEGIN {
             }
         }
 
-        printf "\033[H"
-   
-        for (y = 0; y < H; y += 2) {
-            for (x = 0; x < W; x++) {
-                     printf "\033[38;2;%d;%d;%dm",
-                        screen[y,x,"r"],
-                        screen[y,x,"g"],
-                        screen[y,x,"b"]
-    
-                    printf "\033[48;2;%d;%d;%dm▀",
-                        screen[y+1,x,"r"],
-                        screen[y+1,x,"g"],
-                        screen[y+1,x,"b"]
-            }
-
-            printf "\033[0m"
+        if (DISABLE_RENDERING==0) {
+                printf "\033[H"
+        
+                for (y = 0; y < H; y += 2) {
+                    for (x = 0; x < W; x++) {
+                             printf "\033[38;2;%d;%d;%dm",
+                                screen[y,x,"r"],
+                                screen[y,x,"g"],
+                                screen[y,x,"b"]
+        
+                            printf "\033[48;2;%d;%d;%dm▀",
+                                screen[y+1,x,"r"],
+                                screen[y+1,x,"g"],
+                                screen[y+1,x,"b"]
+                    }
+        
+                    printf "\033[0m"
+                }
+        
+                fflush()
         }
 
-        fflush()
-        
         frames++
-    
+
         now = systime()
         if (now > lastTime) {
             fps = frames / (now - lastTime)
