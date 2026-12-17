@@ -8,7 +8,7 @@ function hex2dec(h, i, v) {
     return v
 }
 
-function load(file, texture, tidx) {
+function load_shmap(file, texture, tidx) {
     row = 0
 
     while ((getline line < file) > 0) {
@@ -36,7 +36,7 @@ function load(file, texture, tidx) {
     return row
 }
 
-function load_rect(file, texture, tidx, dim) {
+function load_rect_shmap(file, texture, tidx, dim) {
     row = 0
     cols = 0
     while ((getline line < file) > 0) {

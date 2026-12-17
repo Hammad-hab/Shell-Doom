@@ -7,10 +7,60 @@ function floor(x) {
     return (x < 0 && x != int(x)) ? int(x) - 1 : int(x)
 }
 
+function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart) {
+    spriteX = spritePos[0] - posX
+    spriteY = spritePos[1] - posY
+
+    TRANSPARENT="254,0,253"
+
+    invDet = 1.0 / (planeX * dirY - dirX * planeY)
+    transformX = invDet * (dirY * spriteX - dirX * spriteY)
+    transformY = invDet * (-planeY * spriteX + planeX * spriteY)
+
+    if (transformY > 0.1) {    # in front of the camera
+        sw = spriteDim[0]
+        sh = spriteDim[1]
+
+        spriteScreenX = int((W / 2) * (1 + transformX / transformY))
+        spriteHeight = int(H / transformY)
+        spriteWidth = int(spriteHeight * sw / sh)
+        left = int(spriteScreenX - spriteWidth / 2)
+        top = int(H / 2 - spriteHeight / 2)
+
+        for (stripe = (left > 0 ? left : 0); stripe < left + spriteWidth && stripe < W; stripe++) {
+            if (transformY >= zbuffer[stripe]) continue  
+            texX = int((stripe - left) * sw / spriteWidth)
+
+            for (y = (top > 0 ? top : 0); y < top + spriteHeight && y < H; y++) {
+                texY = int((y - top) * sh / spriteHeight)
+                color = sprite[0, texX, texY]
+                gunCovers = 0
+                if (stripe >= gunXStart && stripe < gunXStart + gunW && y >= gunYStart) {
+                    srcX = int((stripe - gunXStart) * gunWidthSrc / gunW)
+                    srcY = int((y - gunYStart) * gunHeightSrc / gunH)
+                    gunColor = ISSHOOTING ? gunFire[0, srcX, srcY] : gun[0, srcX, srcY]
+                    if (gunColor != "" && gunColor != TRANSPARENT)
+                        gunCovers = 1
+                }
+
+                    if (!gunCovers && color != "" && color != TRANSPARENT) {
+                        split(color, rgb, ",")
+                        screen[y, stripe, "r"] = rgb[1]
+                        screen[y, stripe, "g"] = rgb[2]
+                        screen[y, stripe, "b"] = rgb[3]
+                    }
+               
+            }
+        }
+}
+}
+
 BEGIN {
 
     DISABLE_RENDERING=0
-    
+    DISABLE_FPS_COUNTER=0
+
+
     W = argw
     H = argh
     n = split(rawMap, map, "\n")
@@ -32,22 +82,29 @@ BEGIN {
     frames = 0
 
 
-    texWidth = load("textures/brick.shmap", texture, 0)
-    load("textures/concrete.shmap", texture, 1)
-    load("textures/tiles.shmap", texture, 2)
-    load("textures/wood.shmap", texture, 3)
-    load("textures/rust.shmap",texture,  4)
+    texWidth = load_shmap("textures/brick.shmap", texture, 0)
+    texHeight = texWidth
+    load_shmap("textures/concrete.shmap", texture, 1)
+    load_shmap("textures/tiles.shmap", texture, 2)
+    load_shmap("textures/wood.shmap", texture, 3)
+    load_shmap("textures/rust.shmap", texture,  4)
+    load_shmap("textures/greystone.shmap", texture,  5)
 
-    load_rect("textures/gun.shmap", gun, 0, gunDim)
-    load_rect("textures/gun-fire.shmap", gunFire, 0, gunFireDim)
+    load_rect_shmap("textures/gun.shmap", gun, 0, gunDim)
+    load_rect_shmap("textures/gun-fire.shmap", gunFire, 0, gunFireDim)
+
+    load_rect_shmap("textures/skull.shmap", skullSprite, 0, skullSpriteDim)
 
     TRANSPARENT="254,0,253"
 
-    texHeight = texWidth
 
     ISSHOOTING=0
     SHOOTING_CLEAR_COUNTER=0
-    MAX_COUNTER=1
+    MAX_COUNTER=0
+
+    sprite[0]=12.5
+    sprite[1]=10.5
+
     while (1) {
         if (ISSHOOTING==1) {
             if (SHOOTING_CLEAR_COUNTER <= MAX_COUNTER) {
@@ -101,7 +158,7 @@ BEGIN {
                 planeY = oldPlaneX * sin(rotSpeed) + planeY * cos(rotSpeed);
             }
             else if (k == "e") {
-                ISSHOOTING=1
+                ISSHOOTING=ISSHOOTING==0? 1:0
             }
         }
 
@@ -158,7 +215,6 @@ BEGIN {
                     side = 1;
                 }
 
-                # if (worldMap[mapX, mapY] > 0) hit = 1
                 if (substr(map[mapY], mapX + 1, 1) + 0 > 0)
                     hit = 1
             }
@@ -193,20 +249,19 @@ BEGIN {
 
             gunHeightSrc = ISSHOOTING ? gunFireDim[1] : gunDim[1]
             gunWidthSrc  = ISSHOOTING ? gunFireDim[0] : gunDim[0]
-            
+
             gunScale = (H * 0.5) / gunHeightSrc
             if (gunScale > 1) gunScale = 1
             gunW = int(gunWidthSrc * gunScale)
             gunH = int(gunHeightSrc * gunScale)
-            gunXStart = int((W - gunW) / 2)
-            gunYStart = int(H) - gunH
-
+            gunXStart = int((W - gunW) / 2) + (ISSHOOTING ? 5 : 0)
+            gunYStart = int(H) - gunH - (ISSHOOTING ? 15 : 0)
 
             for (y = 0; y < H; y++) {
                 if (x >= gunXStart && x < gunXStart + gunW && y >= gunYStart) {
                         srcX = int((x - gunXStart) * gunWidthSrc / gunW)
                         srcY = int((y - gunYStart) * gunHeightSrc / gunH)
-                        
+
                         color = ISSHOOTING ? gunFire[0, srcX, srcY] : gun[0, srcX, srcY]
                         if (color != "" && color != TRANSPARENT) {
                             split(color, rgb, ",")
@@ -227,7 +282,7 @@ BEGIN {
                     texY = int(texPos) % texHeight
                     texPos += texStep
 
-                    split(texture[texNum, texY, texX], rgb, ",")
+                    split(texture[texNum, texX, texY], rgb, ",")
 
                     r = rgb[1]
                     g = rgb[2]
@@ -244,38 +299,48 @@ BEGIN {
                     screen[y, x, "b"] = b*brightness
                 }
                 else if (y > H/2) {
-                    screen[y, x, "r"] = 80
-                    screen[y, x, "g"] = 80
-                    screen[y, x, "b"] = 80
+                        rowDistance = H / (y - H/2)
+                        floorX = posX + rowDistance * rayDx;
+                        floorY = posY + rowDistance * rayDy;
 
+                        tx = int(texWidth * (floorX - cellX)) % (texWidth - 1);
+                        ty = int(texHeight * (floorY - cellY)) % (texHeight - 1);
+
+                        split(texture[5, ty, tx], rgb, ",")
+                        screen[y, x, "r"] = rgb[1]*0.1;
+                        screen[y, x, "g"] = rgb[2]*0.1;
+                        screen[y, x, "b"] = rgb[3]*0.1;
                 }
                 else {
-                    screen[y, x, "r"] = 100
-                    screen[y, x, "g"] = 150
-                    screen[y, x, "b"] = 200
+                    screen[y, x, "r"] = 50
+                    screen[y, x, "g"] = 50
+                    screen[y, x, "b"] = 50
                 }
             }
+            zbuffer[x]=perpWallDist
         }
+         draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart)
+        # }
 
         if (DISABLE_RENDERING==0) {
                 printf "\033[H"
-        
+
                 for (y = 0; y < H; y += 2) {
                     for (x = 0; x < W; x++) {
                              printf "\033[38;2;%d;%d;%dm",
                                 screen[y,x,"r"],
                                 screen[y,x,"g"],
                                 screen[y,x,"b"]
-        
+
                             printf "\033[48;2;%d;%d;%dm▀",
                                 screen[y+1,x,"r"],
                                 screen[y+1,x,"g"],
                                 screen[y+1,x,"b"]
                     }
-        
+
                     printf "\033[0m"
                 }
-        
+
                 fflush()
         }
 
@@ -284,10 +349,12 @@ BEGIN {
         now = systime()
         if (now > lastTime) {
             fps = frames / (now - lastTime)
-            printf "\033[%d;1H FPS: %.1f", H/2 + 1, fps > "/dev/tty"
             frames = 0
             lastTime = now
-            fflush("/dev/tty")
+            if (DISABLE_FPS_COUNTER==0) {
+                printf "\033[%d;1H FPS: %.1f", H/2 + 1, fps > "/dev/tty"
+                fflush("/dev/tty")
+            }
         }
     }
 
