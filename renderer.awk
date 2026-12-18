@@ -132,7 +132,7 @@ BEGIN {
     SHOW_HURT_TINT=0
     HEALTH=100
 
-    while (1) {
+    while (HEALTH>0) {
         if (ISHURTING) {
             hurtFrame++
             SHOW_HURT_TINT = (int(hurtFrame / 5) % 5 == 0)   # 2 frames on, 2 frames off
@@ -398,7 +398,7 @@ BEGIN {
                         ENEMYY[i] = new1
                  } else {
                      ISHURTING = 1
-                     HEALTH -= 5
+                     HEALTH -= 1
                  }
         }
         
@@ -452,4 +452,7 @@ BEGIN {
         }
     }
 
+    if (HEALTH <= 0) {
+        exit 1
+    }
 }
