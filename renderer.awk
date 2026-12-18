@@ -7,6 +7,10 @@ function floor(x) {
     return (x < 0 && x != int(x)) ? int(x) - 1 : int(x)
 }
 
+function max(a, b) {
+    return a > b ? a : b
+}
+
 function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart, didHurt) {
     spriteX = spritePos[0] - posX
     spriteY = spritePos[1] - posY
@@ -46,9 +50,9 @@ function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, s
 
                     if (!gunCovers && color != "" && color != TRANSPARENT) {
                         split(color, rgb, ",")
-                        screen[y, stripe, "r"] = didHurt == 1 ? 255 :  rgb[1]
-                        screen[y, stripe, "g"] = rgb[2]
-                        screen[y, stripe, "b"] = rgb[3]
+                        screen[y, stripe, "r"] = didHurt == 1 ? 255 : rgb[1]
+                        screen[y, stripe, "g"] = didHurt == 1 ? rgb[2]*0.5 : rgb[2]
+                        screen[y, stripe, "b"] = didHurt == 1 ? rgb[3]*0.5 : rgb[3]
                     }
                
             }
@@ -122,11 +126,19 @@ BEGIN {
             }
         }
     }
+    
     ISHURTING=0
+    SHOW_HURT_TINT=0
     HEALTH=100
 
     while (1) {
-        # ISHURTING =ISHURTING == 0 ? 1 : 0
+        if (ISHURTING) {
+            hurtFrame++
+            SHOW_HURT_TINT = (int(hurtFrame / 5) % 5 == 0)   # 2 frames on, 2 frames off
+        } else {
+            hurtFrame = 0
+            SHOW_HURT_TINT = 0
+        }
         if (ISSHOOTING==1) {
             if (SHOOTING_CLEAR_COUNTER <= MAX_COUNTER) {
                 SHOOTING_CLEAR_COUNTER+= 1
@@ -402,11 +414,14 @@ BEGIN {
 
         if (DISABLE_RENDERING==0) {
                 printf "\033[H"
-                
+                Cx = W/2
+                Cy = H/2+H/4
+                maxDist = sqrt(Cx*Cx + Cy*Cy)
                 for (y = 0; y < H; y += 2) {
                     for (x = 0; x < W; x++) {
-                            screen[y,x,"r"]=ISHURTING ? 255: screen[y,x,"r"]
-                            screen[y+1,x,"r"]=ISHURTING ? 255: screen[y+1,x,"r"]
+                            distCentre = sqrt((Cx-x)*(Cx-x) + (Cy-y)*(Cy-y))/maxDist
+                            screen[y,x,"r"]=SHOW_HURT_TINT ? max(int(255*distCentre),screen[y,x,"r"]): screen[y,x,"r"]
+                            screen[y+1,x,"r"]=SHOW_HURT_TINT ? max(int(255*distCentre), screen[y+1,x,"r"]): screen[y+1,x,"r"]
                              printf "\033[38;2;%d;%d;%dm",
                                 screen[y,x,"r"],
                                 screen[y,x,"g"],
