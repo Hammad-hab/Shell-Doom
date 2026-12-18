@@ -10,7 +10,8 @@ function floor(x) {
 function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart) {
     spriteX = spritePos[0] - posX
     spriteY = spritePos[1] - posY
-
+   
+    
     TRANSPARENT="254,0,253"
 
     invDet = 1.0 / (planeX * dirY - dirX * planeY)
@@ -52,7 +53,9 @@ function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, s
                
             }
         }
-}
+        }
+
+
 }
 
 BEGIN {
@@ -202,7 +205,7 @@ BEGIN {
                 stepY = 1;
                 sideDistY = (mapY+1.0-posY)*deltaDistY
             }
-
+            
             while(hit == 0) {
                 if (sideDistX < sideDistY) {
                     sideDistX += deltaDistX
@@ -320,7 +323,19 @@ BEGIN {
             zbuffer[x]=perpWallDist
         }
          draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart)
-        # }
+         spriteX = sprite[0] - posX
+         spriteY = sprite[1] - posY
+         distance = sqrt(spriteX*spriteX + spriteY*spriteY)
+        
+         if (distance > 0.5) {
+            new0 = sprite[0] - (spriteX/distance)*0.05
+            new1 = sprite[1] - (spriteY/distance)*0.05
+
+            if (substr(map[int(sprite[1])], int(new0)+1, 1) == "0")
+                sprite[0] = new0
+            if (substr(map[int(new1)], int(sprite[0])+1, 1) == "0")
+                sprite[1] = new1
+         }
 
         if (DISABLE_RENDERING==0) {
                 printf "\033[H"
