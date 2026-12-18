@@ -22,7 +22,7 @@ function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, s
     transformX = invDet * (dirY * spriteX - dirX * spriteY)
     transformY = invDet * (-planeY * spriteX + planeX * spriteY)
 
-    if (transformY > 0.1) {    # in front of the camera
+    if (transformY > 0.1) {
         sw = spriteDim[0]
         sh = spriteDim[1]
 
