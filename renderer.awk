@@ -163,6 +163,7 @@ BEGIN {
                     posX = newX
                 if (substr(map[int(newY)], int(posX)+1, 1) == "0")
                     posY = newY
+                  
             }
             else if (k == "s" || k == "B") {
                 newX = posX - dirX * step
@@ -172,6 +173,7 @@ BEGIN {
                     posX = newX
                 if (substr(map[int(newY)], int(posX)+1, 1) == "0")
                     posY = newY
+                    
             }
             else if (k == "a" ||k == "D") {
                 oldDirX = dirX
@@ -180,6 +182,7 @@ BEGIN {
                 oldPlaneX = planeX;
                 planeX = planeX * cos(-rotSpeed) - planeY * sin(-rotSpeed);
                 planeY = oldPlaneX * sin(-rotSpeed) + planeY * cos(-rotSpeed);
+               
             }
             else if (k == "d" ||k == "C")  {
                 oldDirX = dirX
@@ -407,6 +410,7 @@ BEGIN {
                 ENEMY_HEALTH[bestShoot] -= 10
                 ENEMY_HEALTH_DID_UPDATE[bestShoot] = 1
                 if (ENEMY_HEALTH[bestShoot] <= 0) ALIVE[bestShoot] = 0
+                printf "\a"
             }
             DID_PERFORM_SHOOT = 0
         }

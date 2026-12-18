@@ -56,35 +56,33 @@ draw_levels() {
     clear_screen
     W=$(get_scr_size)
     MAXIDX=3
+
     text_centre_nl "$TITLE" "$W" "$TITLE_COLOR"
 
-        if [ "$HIGHLIGHTINDEX" = "0" ]; then
+    if [ "$HIGHLIGHTINDEX" = "0" ]; then
+        spawn_center_btn 16 "ARENA 1: Concrete Passage" "true"
+        spawn_center_btn 19 "ARENA 2: Labyrinth"
+        spawn_center_btn 22 "ARENA 3: Warehouse"
+        spawn_center_btn 25 "<- BACK"
 
-            spawn_center_btn 16 "LVL1" "true"
-            spawn_center_btn 19 "LVL2"
-            spawn_center_btn 22 "LVL3"
-            spawn_center_btn 25 "BACK"
+    elif [ "$HIGHLIGHTINDEX" = "1" ]; then
+        spawn_center_btn 16 "ARENA 1: Concrete Passage"
+        spawn_center_btn 19 "ARENA 2: Labyrinth" "true"
+        spawn_center_btn 22 "ARENA 3: Warehouse"
+        spawn_center_btn 25 "<- BACK"
 
-        elif [ "$HIGHLIGHTINDEX" = "1" ]; then
+    elif [ "$HIGHLIGHTINDEX" = "2" ]; then
+        spawn_center_btn 16 "ARENA 1: Concrete Passage"
+        spawn_center_btn 19 "ARENA 2: Labyrinth"
+        spawn_center_btn 22 "ARENA 3: Warehouse" "true"
+        spawn_center_btn 25 "<- BACK"
 
-            spawn_center_btn 16 "LVL1"
-            spawn_center_btn 19 "LVL2" "true"
-            spawn_center_btn 22 "LVL3"
-            spawn_center_btn 25 "BACK"
-
-
-        elif [ "$HIGHLIGHTINDEX" = "2" ]; then
-            spawn_center_btn 16 "LVL1"
-            spawn_center_btn 19 "LVL2"
-            spawn_center_btn 22 "LVL3" "true"
-            spawn_center_btn 25 "BACK"
-
-        elif [ "$HIGHLIGHTINDEX" = "3" ]; then
-            spawn_center_btn 16 "LVL1"
-            spawn_center_btn 19 "LVL2"
-            spawn_center_btn 22 "LVL3"
-            spawn_center_btn 25 "BACK" "true"
-        fi
+    elif [ "$HIGHLIGHTINDEX" = "3" ]; then
+        spawn_center_btn 16 "ARENA 1: Concrete Passage"
+        spawn_center_btn 19 "ARENA 2: Labyrinth"
+        spawn_center_btn 22 "ARENA 3: Warehouse"
+        spawn_center_btn 25 "<- BACK" "true"
+    fi
 }
 
 main()
