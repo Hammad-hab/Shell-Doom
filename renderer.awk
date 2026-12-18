@@ -7,7 +7,7 @@ function floor(x) {
     return (x < 0 && x != int(x)) ? int(x) - 1 : int(x)
 }
 
-function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart) {
+function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart, didHurt) {
     spriteX = spritePos[0] - posX
     spriteY = spritePos[1] - posY
    
@@ -46,16 +46,18 @@ function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, s
 
                     if (!gunCovers && color != "" && color != TRANSPARENT) {
                         split(color, rgb, ",")
-                        screen[y, stripe, "r"] = rgb[1]
+                        screen[y, stripe, "r"] = didHurt == 1 ? 255 :  rgb[1]
                         screen[y, stripe, "g"] = rgb[2]
                         screen[y, stripe, "b"] = rgb[3]
                     }
                
             }
         }
-        }
-
-
+        isSeen = (spriteScreenX >= 0 && spriteScreenX < W && transformY < zbuffer[spriteScreenX])
+        return isSeen
+    }
+    
+    return 0
 }
 
 BEGIN {
@@ -102,6 +104,7 @@ BEGIN {
 
 
     ISSHOOTING=0
+    DID_PERFORM_SHOOT=0
     SHOOTING_CLEAR_COUNTER=0
     MAX_COUNTER=0
 
@@ -112,16 +115,18 @@ BEGIN {
                 ENEMYX[ENEMEYIDX] = (col-1)+0.5
                 ENEMYY[ENEMEYIDX] = row+0.5
                 ENEMY_HEALTH[ENEMEYIDX] = 50
+                ENEMY_HEALTH_DID_UPDATE[ENEMEYIDX]=0
+                ALIVE[ENEMEYIDX] = 1
                 ENEMEYIDX++
                 map[row] = substr(map[row], 1, col - 1) "0" substr(map[row], col + 1) 
             }
         }
     }
     ISHURTING=0
-    
+    HEALTH=100
 
     while (1) {
-        ISHURTING=ISHURTING == 0 ? 1 : 0
+        # ISHURTING =ISHURTING == 0 ? 1 : 0
         if (ISSHOOTING==1) {
             if (SHOOTING_CLEAR_COUNTER <= MAX_COUNTER) {
                 SHOOTING_CLEAR_COUNTER+= 1
@@ -173,6 +178,7 @@ BEGIN {
             }
             else if (k == "e") {
                 ISSHOOTING=ISSHOOTING==0? 1:0
+                if (ISSHOOTING == 1) DID_PERFORM_SHOOT = 1
             }
         }
 
@@ -335,16 +341,42 @@ BEGIN {
             }
             zbuffer[x]=perpWallDist
         }
+
+        if (DID_PERFORM_SHOOT == 1) {
+            bestShoot = -1
+            bestShootDistance=100000000000000
+        }
+        ISHURTING=0
+        
         for (i=0; i<ENEMEYIDX; i++) 
         {
+                 if (ALIVE[i] == 0) continue
                  sprite[0] = ENEMYX[i]
                  sprite[1] = ENEMYY[i]
-                 draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart)
+                 # if (== 1) {}
+                 if (draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart, ENEMY_HEALTH_DID_UPDATE[i])) {
+                     ENEMY_ALERT[i]=1
+                } else {
+                    ENEMY_ALERT[i]=0
+                }   
+                if (ENEMY_HEALTH_DID_UPDATE[i]==1) ENEMY_HEALTH_DID_UPDATE[i] =0
                  SPAWN_ENEMY = 0
                  spriteX = sprite[0] - posX
                  spriteY = sprite[1] - posY
                  distance = sqrt(spriteX*spriteX + spriteY*spriteY)
-                
+                 if (DID_PERFORM_SHOOT == 1) {
+                            sx = ENEMYX[i] - posX
+                             sy = ENEMYY[i] - posY
+                             tX = invDet * (dirY * sx - dirX * sy)
+                             tY = invDet * (-planeY * sx + planeX * sy)
+                     
+                             if (tY > 0.1 && tY < zbuffer[int(W/2)] && abs(tX) < 0.3 && tY < bestShootDistance) {
+                                 bestShoot = i
+                                 bestShootDistance = tY
+                             }                    
+                 }
+                 if (ENEMY_ALERT[i] == 0) continue
+                 
                  if (distance > 0.5) {
                     new0 = sprite[0] - (spriteX/distance)*0.05
                     new1 = sprite[1] - (spriteY/distance)*0.05
@@ -353,7 +385,19 @@ BEGIN {
                         ENEMYX[i] = new0
                     if (substr(map[int(new1)], int(sprite[0])+1, 1) == "0")
                         ENEMYY[i] = new1
+                 } else {
+                     ISHURTING = 1
+                     HEALTH -= 5
                  }
+        }
+        
+        if (DID_PERFORM_SHOOT == 1) {
+            if (bestShoot >= 0) {
+                ENEMY_HEALTH[bestShoot] -= 10
+                ENEMY_HEALTH_DID_UPDATE[bestShoot] = 1
+                if (ENEMY_HEALTH[bestShoot] <= 0) ALIVE[bestShoot] = 0
+            }
+            DID_PERFORM_SHOOT = 0
         }
 
         if (DISABLE_RENDERING==0) {
@@ -361,8 +405,8 @@ BEGIN {
                 
                 for (y = 0; y < H; y += 2) {
                     for (x = 0; x < W; x++) {
-                            # screen[y,x,"r"]*=(1 + 5*ISHURTING)
-                            # screen[y+1,x,"r"]*=(1 + 5*ISHURTING)
+                            screen[y,x,"r"]=ISHURTING ? 255: screen[y,x,"r"]
+                            screen[y+1,x,"r"]=ISHURTING ? 255: screen[y+1,x,"r"]
                              printf "\033[38;2;%d;%d;%dm",
                                 screen[y,x,"r"],
                                 screen[y,x,"g"],
