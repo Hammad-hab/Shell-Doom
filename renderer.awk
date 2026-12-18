@@ -66,7 +66,7 @@ BEGIN {
 
     W = argw
     H = argh
-    n = split(rawMap, map, "\n")
+    nMap = split(rawMap, map, "\n")
 
 
     posX = 12.5
@@ -105,10 +105,23 @@ BEGIN {
     SHOOTING_CLEAR_COUNTER=0
     MAX_COUNTER=0
 
-    sprite[0]=12.5
-    sprite[1]=10.5
+    ENEMEYIDX=0
+    for (row = 1; row <= nMap; row++) {
+        for (col = 1; col <= length(map[row]); col++) {
+            if (substr(map[row], col, 1) == "7") { # I reserved 7 for spawning enemies
+                ENEMYX[ENEMEYIDX] = (col-1)+0.5
+                ENEMYY[ENEMEYIDX] = row+0.5
+                ENEMY_HEALTH[ENEMEYIDX] = 50
+                ENEMEYIDX++
+                map[row] = substr(map[row], 1, col - 1) "0" substr(map[row], col + 1) 
+            }
+        }
+    }
+    ISHURTING=0
+    
 
     while (1) {
+        ISHURTING=ISHURTING == 0 ? 1 : 0
         if (ISSHOOTING==1) {
             if (SHOOTING_CLEAR_COUNTER <= MAX_COUNTER) {
                 SHOOTING_CLEAR_COUNTER+= 1
@@ -133,8 +146,6 @@ BEGIN {
                 if (substr(map[int(newY)], int(posX)+1, 1) == "0")
                     posY = newY
             }
-
-
             else if (k == "s" || k == "B") {
                 newX = posX - dirX * step
                 newY = posY - dirY * step
@@ -164,6 +175,7 @@ BEGIN {
                 ISSHOOTING=ISSHOOTING==0? 1:0
             }
         }
+
 
         for (x=0; x<W; x++) {
             cameraX = 2 * x/W - 1
@@ -217,9 +229,10 @@ BEGIN {
                     mapY += stepY;
                     side = 1;
                 }
-
-                if (substr(map[mapY], mapX + 1, 1) + 0 > 0)
-                    hit = 1
+                sample = substr(map[mapY], mapX + 1, 1)
+                if (sample > 0) {
+                        hit = 1
+                }
             }
 
             if(side == 0) perpWallDist = (sideDistX - deltaDistX);
@@ -322,26 +335,34 @@ BEGIN {
             }
             zbuffer[x]=perpWallDist
         }
-         draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart)
-         spriteX = sprite[0] - posX
-         spriteY = sprite[1] - posY
-         distance = sqrt(spriteX*spriteX + spriteY*spriteY)
+        for (i=0; i<ENEMEYIDX; i++) 
+        {
+                 sprite[0] = ENEMYX[i]
+                 sprite[1] = ENEMYY[i]
+                 draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart)
+                 SPAWN_ENEMY = 0
+                 spriteX = sprite[0] - posX
+                 spriteY = sprite[1] - posY
+                 distance = sqrt(spriteX*spriteX + spriteY*spriteY)
+                
+                 if (distance > 0.5) {
+                    new0 = sprite[0] - (spriteX/distance)*0.05
+                    new1 = sprite[1] - (spriteY/distance)*0.05
         
-         if (distance > 0.5) {
-            new0 = sprite[0] - (spriteX/distance)*0.05
-            new1 = sprite[1] - (spriteY/distance)*0.05
-
-            if (substr(map[int(sprite[1])], int(new0)+1, 1) == "0")
-                sprite[0] = new0
-            if (substr(map[int(new1)], int(sprite[0])+1, 1) == "0")
-                sprite[1] = new1
-         }
+                    if (substr(map[int(sprite[1])], int(new0)+1, 1) == "0")
+                        ENEMYX[i] = new0
+                    if (substr(map[int(new1)], int(sprite[0])+1, 1) == "0")
+                        ENEMYY[i] = new1
+                 }
+        }
 
         if (DISABLE_RENDERING==0) {
                 printf "\033[H"
-
+                
                 for (y = 0; y < H; y += 2) {
                     for (x = 0; x < W; x++) {
+                            # screen[y,x,"r"]*=(1 + 5*ISHURTING)
+                            # screen[y+1,x,"r"]*=(1 + 5*ISHURTING)
                              printf "\033[38;2;%d;%d;%dm",
                                 screen[y,x,"r"],
                                 screen[y,x,"g"],
