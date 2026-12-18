@@ -128,6 +128,7 @@ BEGIN {
     }
     
     ISHURTING=0
+    GUNRANGE=5
     SHOW_HURT_TINT=0
     HEALTH=100
 
@@ -366,11 +367,9 @@ BEGIN {
                  sprite[0] = ENEMYX[i]
                  sprite[1] = ENEMYY[i]
                  # if (== 1) {}
-                 if (draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart, ENEMY_HEALTH_DID_UPDATE[i])) {
+                 if (draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart, ENEMY_HEALTH_DID_UPDATE[i]) && ENEMY_ALERT[i]==0) {
                      ENEMY_ALERT[i]=1
-                } else {
-                    ENEMY_ALERT[i]=0
-                }   
+                } 
                 if (ENEMY_HEALTH_DID_UPDATE[i]==1) ENEMY_HEALTH_DID_UPDATE[i] =0
                  SPAWN_ENEMY = 0
                  spriteX = sprite[0] - posX
@@ -404,7 +403,7 @@ BEGIN {
         }
         
         if (DID_PERFORM_SHOOT == 1) {
-            if (bestShoot >= 0) {
+            if (bestShoot >= 0 && bestShootDistance <= GUNRANGE) {
                 ENEMY_HEALTH[bestShoot] -= 10
                 ENEMY_HEALTH_DID_UPDATE[bestShoot] = 1
                 if (ENEMY_HEALTH[bestShoot] <= 0) ALIVE[bestShoot] = 0
