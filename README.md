@@ -6,6 +6,10 @@ Nothing too fancy, it uses the raycasting and sprite rendering techniques writte
 `https:#lodev.org/cgtutor/raycasting.html` 
 `https://lodev.org/cgtutor/raycasting3.html`
 
+## Controls
+- WASD to move around (Arrow keys also work!)
+- E to shoot
+
 A short walkthrough of what eveything is:
 - formatting.sh contains ansi escape codes for various colours and fromatting
 - maps.sh contains all the maps (and a utility function inline that is used when passing maps from bash to awk)
