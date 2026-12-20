@@ -11,6 +11,14 @@ function max(a, b) {
     return a > b ? a : b
 }
 
+
+function every(aliveArray,    i) {
+    for (i in aliveArray)
+        if (aliveArray[i] == 1)
+            return 0
+    return 1
+}
+
 function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart, didHurt) {
     spriteX = spritePos[0] - posX
     spriteY = spritePos[1] - posY
@@ -415,6 +423,11 @@ BEGIN {
             DID_PERFORM_SHOOT = 0
         }
 
+        if (every(ALIVE) == 1) {
+            exit 0
+        }
+
+
         if (DISABLE_RENDERING==0) {
                 printf "\033[H"
                 Cx = W/2
@@ -459,4 +472,5 @@ BEGIN {
     if (HEALTH <= 0) {
         exit 1
     }
+
 }

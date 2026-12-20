@@ -2,11 +2,18 @@
 . ui.sh
 . maps.sh
 . title.sh
+. formatting.sh
 
 death_screen()
 {
     text_centre_scr_nl "$GAMEOVER" "$1" "$2" "$TITLE_COLOR"
 }
+
+win_screen()
+{
+    text_centre_scr_nl "$GAMEWIN" "$1" "$2" "$FG_GREEN"
+}
+
 
 start()
 {
@@ -23,6 +30,9 @@ start()
     status=$?
     if [ "$status" -eq 1 ]; then
         death_screen $width $heightOld
+        text_centre_nl "Press ↑ or ↓ to go back to main menu" "$width"
+    elif [ "$status" -eq 0 ]; then
+        win_screen $width $heightOld
         text_centre_nl "Press ↑ or ↓ to go back to main menu" "$width"
     fi
 }
