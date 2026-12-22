@@ -37,6 +37,41 @@ draw_difficulty() {
 }
 
 
+select_difficulty() {
+    DIFFINDEX=0
+    draw_difficulty
+
+    while true; do
+        key=""
+        read -rsn1 key
+        if [[ $key == $'\e' ]]; then
+            read -rsn2 key
+        fi
+
+        case "$key" in
+            '[A')
+                if (( DIFFINDEX > 0 )); then
+                    ((DIFFINDEX--))
+                    draw_difficulty
+                fi
+            ;;
+            '[B')
+                if (( DIFFINDEX < 2 )); then
+                    ((DIFFINDEX++))
+                    draw_difficulty
+                fi
+            ;;
+            '') # Enter
+                case "$DIFFINDEX" in
+                    '0') DIFFICULTY="EASY" ;;
+                    '1') DIFFICULTY="HARD" ;;
+                    '2') DIFFICULTY="BACK" ;;
+                esac
+                return
+            ;;
+        esac
+    done
+}
 
 start()
 {
