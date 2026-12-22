@@ -19,7 +19,7 @@ draw_difficulty() {
     W=$(get_scr_size)
 
     text_centre_nl "$TITLE" "$W" "$TITLE_COLOR"
-    text_centre_nl "Select difficulty" "$W"
+    text_centre_nl "Select difficulty (Hard mode has more enemies, less picups)" "$W"
 
     if [ "$DIFFINDEX" = "0" ]; then
         spawn_center_btn 16 "EASY" "true"

@@ -90,42 +90,42 @@ draw_levels() {
     text_centre_nl "$TITLE" "$W" "$TITLE_COLOR"
 
     if [ "$HIGHLIGHTINDEX" = "0" ]; then
-        spawn_btn 50 16 "ARENA 1: Concrete Passage" "true"
-        spawn_btn 50 19 "ARENA 2: Labyrinth"
-        spawn_btn 50 22 "ARENA 3: Warehouse"
-        spawn_btn 50 25 "ARENA 4: SCARCITY"
-        spawn_btn 50 28 "<- BACK"
         draw_map_perview TSTMAP5
+        spawn_btn 50 13 "ARENA 1: Concrete Passage" "true"
+        spawn_btn 50 16 "ARENA 2: Labyrinth"
+        spawn_btn 50 19 "ARENA 3: Warehouse"
+        spawn_btn 50 22 "ARENA 4: SCARCITY"
+        spawn_btn 50 25 "<- BACK"
     elif [ "$HIGHLIGHTINDEX" = "1" ]; then
-        spawn_btn 50 16 "ARENA 1: Concrete Passage"
-        spawn_btn 50 19 "ARENA 2: Labyrinth" "true"
-        spawn_btn 50 22 "ARENA 3: Warehouse"
-        spawn_btn 50 25 "ARENA 4: SCARCITY"
-        spawn_btn 50 28 "<- BACK"
         draw_map_perview TSTMAP6
+        spawn_btn 50 13 "ARENA 1: Concrete Passage"
+        spawn_btn 50 16 "ARENA 2: Labyrinth" "true"
+        spawn_btn 50 19 "ARENA 3: Warehouse"
+        spawn_btn 50 22 "ARENA 4: SCARCITY"
+        spawn_btn 50 25 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "2" ]; then
-        spawn_btn 55 16 "ARENA 1: Concrete Passage"
-        spawn_btn 55 19 "ARENA 2: Labyrinth"
-        spawn_btn 55 22 "ARENA 3: Warehouse" "true"
-        spawn_btn 55 25 "ARENA 4: SCARCITY"
-        spawn_btn 55 28 "<- BACK"
         draw_map_perview TSTMAP7
+        spawn_btn 55 13 "ARENA 1: Concrete Passage"
+        spawn_btn 55 16 "ARENA 2: Labyrinth"
+        spawn_btn 55 19 "ARENA 3: Warehouse" "true"
+        spawn_btn 55 22 "ARENA 4: SCARCITY"
+        spawn_btn 55 25 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "3" ]; then
-        spawn_btn 50 16 "ARENA 1: Concrete Passage"
-        spawn_btn 50 19 "ARENA 2: Labyrinth"
-        spawn_btn 50 22 "ARENA 3: Warehouse"
-        spawn_btn 50 25 "ARENA 4: SCARCITY" "true"
-        spawn_btn 50 28 "<- BACK"
         draw_map_perview MAP_ENDLESS
+        spawn_btn 50 13 "ARENA 1: Concrete Passage"
+        spawn_btn 50 16 "ARENA 2: Labyrinth"
+        spawn_btn 50 19 "ARENA 3: Warehouse"
+        spawn_btn 50 22 "ARENA 4: SCARCITY" "true"
+        spawn_btn 50 25 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "4" ]; then
-        spawn_center_btn 16 "ARENA 1: Concrete Passage"
-        spawn_center_btn 19 "ARENA 2: Labyrinth"
-        spawn_center_btn 22 "ARENA 3: Warehouse"
-        spawn_center_btn 25 "ARENA 4: SCARCITY"
-        spawn_center_btn 28 "<- BACK" "true"
+        spawn_center_btn 13 "ARENA 1: Concrete Passage"
+        spawn_center_btn 16 "ARENA 2: Labyrinth"
+        spawn_center_btn 19 "ARENA 3: Warehouse"
+        spawn_center_btn 22 "ARENA 4: SCARCITY"
+        spawn_center_btn 25 "<- BACK" "true"
     fi
 }
 
