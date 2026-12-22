@@ -24,13 +24,13 @@ draw_map_perview() {
             case "$CURRENT_TILE" in
                 0) printf "  " ;;
                 1) printf "${BG_BRIGHT_BLACK}W${RESET}" ;;
-                2) printf "${BG_RED}W${RESET}" ;;
+                2) printf "${BG_BRIGHT_MAGENTA}W${RESET}" ;;
                 3) printf "${BG_BLUE}W${RESET}" ;;
                 4) printf "${BG_YELLOW}W${RESET}" ;;
                 5) printf "${BG_GREEN}W${RESET}" ;;
-                7) printf "${BG_BRIGHT_WHITE}E${RESET}" ;;
+                7) printf "${BG_RED}E${RESET}" ;;
                 8) printf "${BG_CYAN}B${RESET}" ;;
-                9) printf "${BG_MAGENTA}H${RESET}" ;;
+                9) printf "${BG_BRIGHT_RED}H${RESET}" ;;
                 *) printf "  " ;;
             esac
         done
