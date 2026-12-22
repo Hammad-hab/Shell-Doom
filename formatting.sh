@@ -1,3 +1,6 @@
+# THis and many other ANSI escape codes were found using the help of this gist I found"
+# https://gist.github.com/fnky/458719343aabd01cfb17a3a4f7296797
+#
 RESET=$'\033[0m'
 RESET_ALL=$'\033[0m'
 
