@@ -10,6 +10,23 @@ HIGHLIGHTINDEX=0
 MAXIDX=2
 MINIDX=0
 
+draw_map_perview() {
+    local -n MAP=$1
+    local y
+    local x
+
+    local CURRENT_TILE
+
+    for((y=0;y<${#MAP[@]};y++)); do
+        for ((x=0;x<${#MAP[y]};x++)) do
+            CURRENT_TILE="${MAP[y]:x:1}"
+            echo "$CURRENT_TILE"
+        done
+        printf "\n"
+    done
+    
+}   
+
 draw() {
     clear_screen
     W=$(get_scr_size)
@@ -66,13 +83,14 @@ draw_levels() {
         spawn_center_btn 22 "ARENA 3: Warehouse"
         spawn_center_btn 25 "ARENA 4: SCARCITY"
         spawn_center_btn 28 "<- BACK"
-
+        draw_map_perview TSTMAP5
     elif [ "$HIGHLIGHTINDEX" = "1" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
         spawn_center_btn 19 "ARENA 2: Labyrinth" "true"
         spawn_center_btn 22 "ARENA 3: Warehouse"
         spawn_center_btn 25 "ARENA 4: SCARCITY"
         spawn_center_btn 28 "<- BACK"
+        draw_map_perview TSTMAP6
 
     elif [ "$HIGHLIGHTINDEX" = "2" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
@@ -80,6 +98,7 @@ draw_levels() {
         spawn_center_btn 22 "ARENA 3: Warehouse" "true"
         spawn_center_btn 25 "ARENA 4: SCARCITY"
         spawn_center_btn 28 "<- BACK"
+        draw_map_perview TSTMAP7
 
     elif [ "$HIGHLIGHTINDEX" = "3" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
@@ -87,6 +106,7 @@ draw_levels() {
         spawn_center_btn 22 "ARENA 3: Warehouse"
         spawn_center_btn 25 "ARENA 4: SCARCITY" "true"
         spawn_center_btn 28 "<- BACK"
+        draw_map_perview MAP_ENDLESS
 
     elif [ "$HIGHLIGHTINDEX" = "4" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
