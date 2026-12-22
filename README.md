@@ -8,7 +8,7 @@ Nothing too fancy, it uses the raycasting and sprite rendering techniques writte
 [https://lodev.org/cgtutor/raycasting3.html](https://lodev.org/cgtutor/raycasting3.html)
 
 ```sh
-curl -fsSL https://github.com/Hammad-hab/Shell-Doom/archive/refs/tags/v1.tar.gz | tar xz && cd Shell-Doom && source ./index.sh
+curl -fsSL https://github.com/Hammad-hab/Shell-Doom/archive/refs/tags/doom.tar.gz | tar xz && cd Shell-Doom-doom && source ./index.sh
 ```
 ## Controls
 - WASD to move around (Arrow keys also work!)
