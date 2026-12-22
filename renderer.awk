@@ -11,6 +11,9 @@ function max(a, b) {
     return a > b ? a : b
 }
 
+function min(a, b) {
+    return a < b ? a : b
+}
 
 function every(aliveArray,    i) {
     for (i in aliveArray)
@@ -439,7 +442,9 @@ BEGIN {
             spriteY = bsprite[1] - posY
             distance = sqrt(spriteX*spriteX + spriteY*spriteY)
             if (distance < 0.5 && HEALTH < MAX_HEALTH) {
-                HEALTH += 10
+                # HEALTH += 10 Note, if the damage is -5, and we grant them 10 health, it'll take the health t0 105 duh
+                dif=MAX_HEALTH-HEALTH
+                HEALTH+=min(dif, 10) 
                 HEALTH_PICKUP_ACTIVE[i] = 0
             }
         }
