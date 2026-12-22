@@ -64,35 +64,35 @@ draw_levels() {
         spawn_center_btn 16 "ARENA 1: Concrete Passage" "true"
         spawn_center_btn 19 "ARENA 2: Labyrinth"
         spawn_center_btn 22 "ARENA 3: Warehouse"
-        spawn_center_btn 25 "ENDLESS"
+        spawn_center_btn 25 "ARENA 4: SCARCITY"
         spawn_center_btn 28 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "1" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
         spawn_center_btn 19 "ARENA 2: Labyrinth" "true"
         spawn_center_btn 22 "ARENA 3: Warehouse"
-        spawn_center_btn 25 "ENDLESS"
+        spawn_center_btn 25 "ARENA 4: SCARCITY"
         spawn_center_btn 28 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "2" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
         spawn_center_btn 19 "ARENA 2: Labyrinth"
         spawn_center_btn 22 "ARENA 3: Warehouse" "true"
-        spawn_center_btn 25 "ENDLESS"
+        spawn_center_btn 25 "ARENA 4: SCARCITY"
         spawn_center_btn 28 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "3" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
         spawn_center_btn 19 "ARENA 2: Labyrinth"
         spawn_center_btn 22 "ARENA 3: Warehouse"
-        spawn_center_btn 25 "ENDLESS" "true"
+        spawn_center_btn 25 "ARENA 4: SCARCITY" "true"
         spawn_center_btn 28 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "4" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
         spawn_center_btn 19 "ARENA 2: Labyrinth"
         spawn_center_btn 22 "ARENA 3: Warehouse"
-        spawn_center_btn 25 "ENDLESS"
+        spawn_center_btn 25 "ARENA 4: SCARCITY"
         spawn_center_btn 28 "<- BACK" "true"
     fi
 }
