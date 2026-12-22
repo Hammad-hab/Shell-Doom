@@ -19,21 +19,21 @@ function every(aliveArray,    i) {
     return 1
 }
 
-function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart, didHurt) {
+
+function draw_sprite(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart, didHurt) {
+    TRANSPARENT="254,0,253"
+
+    sw = spriteDim[0]
+    sh = spriteDim[1]
+
     spriteX = spritePos[0] - posX
     spriteY = spritePos[1] - posY
-   
-    
-    TRANSPARENT="254,0,253"
 
     invDet = 1.0 / (planeX * dirY - dirX * planeY)
     transformX = invDet * (dirY * spriteX - dirX * spriteY)
     transformY = invDet * (-planeY * spriteX + planeX * spriteY)
 
     if (transformY > 0.1) {
-        sw = spriteDim[0]
-        sh = spriteDim[1]
-
         spriteScreenX = int((W / 2) * (1 + transformX / transformY))
         spriteHeight = int(H / transformY)
         spriteWidth = int(spriteHeight * sw / sh)
@@ -41,7 +41,7 @@ function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, s
         top = int(H / 2 - spriteHeight / 2)
 
         for (stripe = (left > 0 ? left : 0); stripe < left + spriteWidth && stripe < W; stripe++) {
-            if (transformY >= zbuffer[stripe]) continue  
+            if (transformY >= zbuffer[stripe]) continue
             texX = int((stripe - left) * sw / spriteWidth)
 
             for (y = (top > 0 ? top : 0); y < top + spriteHeight && y < H; y++) {
@@ -62,14 +62,18 @@ function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, s
                         screen[y, stripe, "g"] = didHurt == 1 ? rgb[2]*0.5 : rgb[2]
                         screen[y, stripe, "b"] = didHurt == 1 ? rgb[3]*0.5 : rgb[3]
                     }
-               
+
             }
         }
         isSeen = (spriteScreenX >= 0 && spriteScreenX < W && transformY < zbuffer[spriteScreenX])
         return isSeen
     }
-    
+
     return 0
+}
+
+function draw_enemy(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart, didHurt) {
+    return draw_sprite(spritePos, posX, posY, planeX, planeY, dirX, dirY, sprite, spriteDim, W, H, gunXStart, gunYStart, didHurt)
 }
 
 BEGIN {
@@ -110,7 +114,10 @@ BEGIN {
     load_rect_shmap("textures/gun.shmap", gun, 0, gunDim)
     load_rect_shmap("textures/gun-fire.shmap", gunFire, 0, gunFireDim)
 
+
     load_rect_shmap("textures/skull.shmap", skullSprite, 0, skullSpriteDim)
+    load_rect_shmap("textures/bullet.shmap", bulletSprite, 0, bulletSpriteDim)
+    load_rect_shmap("textures/health-sprite.shmap", healthSprite, 0, healthSpriteDim)
 
     TRANSPARENT="254,0,253"
 
@@ -121,6 +128,10 @@ BEGIN {
     MAX_COUNTER=0
 
     ENEMEYIDX=0
+    PICKUP_IDX=0
+    HEALTH_IDX=0
+
+
     for (row = 1; row <= nMap; row++) {
         for (col = 1; col <= length(map[row]); col++) {
             if (substr(map[row], col, 1) == "7") { # I reserved 7 for spawning enemies
@@ -130,15 +141,33 @@ BEGIN {
                 ENEMY_HEALTH_DID_UPDATE[ENEMEYIDX]=0
                 ALIVE[ENEMEYIDX] = 1
                 ENEMEYIDX++
-                map[row] = substr(map[row], 1, col - 1) "0" substr(map[row], col + 1) 
+                map[row] = substr(map[row], 1, col - 1) "0" substr(map[row], col + 1)
+            }
+
+            if (substr(map[row], col, 1) == "8") { # I reserved 8 for spawning bullet pickups
+                BULLET_PICKUPX[PICKUP_IDX] = (col-1)+0.5
+                BULLET_PICKUPY[PICKUP_IDX] = row+0.5
+                PICKUP_ACTIVE[PICKUP_IDX] = 1
+                PICKUP_IDX++
+                map[row] = substr(map[row], 1, col - 1) "0" substr(map[row], col + 1)
+            }
+
+            if (substr(map[row], col, 1) == "9") { # I reserved 9 for spawning bullet pickups
+                Health_PICKUPX[HEALTH_IDX] = (col-1)+0.5
+                Health_PICKUPY[HEALTH_IDX] = row+0.5
+                HEALTH_PICKUP_ACTIVE[HEALTH_IDX] = 1
+                HEALTH_IDX++
+                map[row] = substr(map[row], 1, col - 1) "0" substr(map[row], col + 1)
             }
         }
     }
-    
+
     ISHURTING=0
     GUNRANGE=5
     SHOW_HURT_TINT=0
     HEALTH=100
+    MAX_HEALTH=100
+    AMMO=50
 
     while (HEALTH>0) {
         if (ISHURTING) {
@@ -171,7 +200,7 @@ BEGIN {
                     posX = newX
                 if (substr(map[int(newY)], int(posX)+1, 1) == "0")
                     posY = newY
-                  
+
             }
             else if (k == "s" || k == "B") {
                 newX = posX - dirX * step
@@ -181,7 +210,7 @@ BEGIN {
                     posX = newX
                 if (substr(map[int(newY)], int(posX)+1, 1) == "0")
                     posY = newY
-                    
+
             }
             else if (k == "a" ||k == "D") {
                 oldDirX = dirX
@@ -190,7 +219,7 @@ BEGIN {
                 oldPlaneX = planeX;
                 planeX = planeX * cos(-rotSpeed) - planeY * sin(-rotSpeed);
                 planeY = oldPlaneX * sin(-rotSpeed) + planeY * cos(-rotSpeed);
-               
+
             }
             else if (k == "d" ||k == "C")  {
                 oldDirX = dirX
@@ -201,8 +230,12 @@ BEGIN {
                 planeY = oldPlaneX * sin(rotSpeed) + planeY * cos(rotSpeed);
             }
             else if (k == "e") {
-                ISSHOOTING=ISSHOOTING==0? 1:0
-                if (ISSHOOTING == 1) DID_PERFORM_SHOOT = 1
+                if (AMMO>0){
+                    ISSHOOTING=ISSHOOTING==0? 1:0
+                    if (ISSHOOTING == 1) DID_PERFORM_SHOOT = 1
+                    AMMO-=1
+                }
+
             }
         }
 
@@ -247,7 +280,7 @@ BEGIN {
                 stepY = 1;
                 sideDistY = (mapY+1.0-posY)*deltaDistY
             }
-            
+
             while(hit == 0) {
                 if (sideDistX < sideDistY) {
                     sideDistX += deltaDistX
@@ -260,7 +293,7 @@ BEGIN {
                     side = 1;
                 }
                 sample = substr(map[mapY], mapX + 1, 1)
-                if (sample > 0) {
+                if (sample > 0 && sample != 8) {
                         hit = 1
                 }
             }
@@ -304,6 +337,17 @@ BEGIN {
             gunYStart = int(H) - gunH - (ISSHOOTING ? 15 : 0)
 
             for (y = 0; y < H; y++) {
+                if (y == 0 && x>=0 && x<=MAX_HEALTH/4) {
+                    screen[y, x, "r"] = 25
+                    screen[y, x, "g"] = 25
+                    screen[y, x, "b"] = 25
+                    if (x<=HEALTH/4) {
+                        screen[y, x, "r"] = 255
+                        screen[y, x, "g"] = 0
+                        screen[y, x, "b"] = 0
+                    }
+                    continue
+                }
                 if (x >= gunXStart && x < gunXStart + gunW && y >= gunYStart) {
                         srcX = int((x - gunXStart) * gunWidthSrc / gunW)
                         srcY = int((y - gunYStart) * gunHeightSrc / gunH)
@@ -371,8 +415,36 @@ BEGIN {
             bestShootDistance=100000000000000
         }
         ISHURTING=0
+
+        for (i=0; i<PICKUP_IDX; i++) {
+            if (PICKUP_ACTIVE[i] == 0) continue
+            bsprite[0]=BULLET_PICKUPX[i]
+            bsprite[1]=BULLET_PICKUPY[i]
+            draw_sprite(bsprite, posX, posY, planeX, planeY, dirX, dirY, bulletSprite, bulletSpriteDim, W, H, gunXStart, gunYStart, 0)
+            spriteX = bsprite[0] - posX
+            spriteY = bsprite[1] - posY
+            distance = sqrt(spriteX*spriteX + spriteY*spriteY)
+            if (distance < 0.5 && AMMO < 50) {
+                AMMO += 10
+                PICKUP_ACTIVE[i] = 0
+            }
+        }
+
+        for (i=0; i<HEALTH_IDX; i++) {
+            if (HEALTH_PICKUP_ACTIVE[i] == 0) continue
+            bsprite[0]=Health_PICKUPX[i]
+            bsprite[1]=Health_PICKUPY[i]
+            draw_sprite(bsprite, posX, posY, planeX, planeY, dirX, dirY, healthSprite, healthSpriteDim, W, H, gunXStart, gunYStart, 0)
+            spriteX = bsprite[0] - posX
+            spriteY = bsprite[1] - posY
+            distance = sqrt(spriteX*spriteX + spriteY*spriteY)
+            if (distance < 0.5 && HEALTH < MAX_HEALTH) {
+                HEALTH += 10
+                HEALTH_PICKUP_ACTIVE[i] = 0
+            }
+        }
         
-        for (i=0; i<ENEMEYIDX; i++) 
+        for (i=0; i<ENEMEYIDX; i++)
         {
                  if (ALIVE[i] == 0) continue
                  sprite[0] = ENEMYX[i]
@@ -380,7 +452,7 @@ BEGIN {
                  # if (== 1) {}
                  if (draw_enemy(sprite, posX, posY, planeX, planeY, dirX, dirY, skullSprite, skullSpriteDim, W, H, gunXStart, gunYStart, ENEMY_HEALTH_DID_UPDATE[i]) && ENEMY_ALERT[i]==0) {
                      ENEMY_ALERT[i]=1
-                } 
+                }
                 if (ENEMY_HEALTH_DID_UPDATE[i]==1) ENEMY_HEALTH_DID_UPDATE[i] =0
                  SPAWN_ENEMY = 0
                  spriteX = sprite[0] - posX
@@ -391,18 +463,18 @@ BEGIN {
                              sy = ENEMYY[i] - posY
                              tX = invDet * (dirY * sx - dirX * sy)
                              tY = invDet * (-planeY * sx + planeX * sy)
-                     
+
                              if (tY > 0.1 && tY < zbuffer[int(W/2)] && abs(tX) < 0.3 && tY < bestShootDistance) {
                                  bestShoot = i
                                  bestShootDistance = tY
-                             }                    
+                             }
                  }
                  if (ENEMY_ALERT[i] == 0) continue
-                 
+
                  if (distance > 0.5) {
                     new0 = sprite[0] - (spriteX/distance)*0.05
                     new1 = sprite[1] - (spriteY/distance)*0.05
-        
+
                     if (substr(map[int(sprite[1])], int(new0)+1, 1) == "0")
                         ENEMYX[i] = new0
                     if (substr(map[int(new1)], int(sprite[0])+1, 1) == "0")
@@ -412,7 +484,7 @@ BEGIN {
                      HEALTH -= 1
                  }
         }
-        
+
         if (DID_PERFORM_SHOOT == 1) {
             if (bestShoot >= 0 && bestShootDistance <= GUNRANGE) {
                 ENEMY_HEALTH[bestShoot] -= 10
@@ -443,15 +515,30 @@ BEGIN {
                                 screen[y,x,"g"],
                                 screen[y,x,"b"]
 
-                            printf "\033[48;2;%d;%d;%dm▀",
-                                screen[y+1,x,"r"],
-                                screen[y+1,x,"g"],
-                                screen[y+1,x,"b"]
+                                ammoText = "AMMO: " AMMO
+
+                                if (y == 2 && x < length(ammoText)) {
+                                    if (AMMO == 0)
+                                        printf "\033[1;38;2;255;0;0m"
+                                    else
+                                        printf "\033[38;2;255;255;255m"
+
+                                    printf "\033[48;2;%d;%d;%dm%c",
+                                        screen[y+1,x,"r"],
+                                        screen[y+1,x,"g"],
+                                        screen[y+1,x,"b"],
+                                        substr(ammoText, x+1, 1)
+                                } else {
+                                    printf "\033[48;2;%d;%d;%dm▀",
+                                        screen[y+1,x,"r"],
+                                        screen[y+1,x,"g"],
+                                        screen[y+1,x,"b"]
+                                }
                     }
 
                     printf "\033[0m"
                 }
-
+                # printf "\033[2;1H\033[38;2;255;255;255mAMMO: %d\033[0m", AMMO
                 fflush()
         }
 

@@ -15,6 +15,7 @@ draw() {
     W=$(get_scr_size)
 
     text_centre_nl "$TITLE" "$W" "$TITLE_COLOR"
+    text_centre_nl "Eliminate all enemies to win!" "$W"
 
     if [ "$HIGHLIGHTINDEX" = "0" ]; then
 
@@ -55,7 +56,7 @@ draw_credits() {
 draw_levels() {
     clear_screen
     W=$(get_scr_size)
-    MAXIDX=3
+    MAXIDX=4
 
     text_centre_nl "$TITLE" "$W" "$TITLE_COLOR"
 
@@ -63,25 +64,36 @@ draw_levels() {
         spawn_center_btn 16 "ARENA 1: Concrete Passage" "true"
         spawn_center_btn 19 "ARENA 2: Labyrinth"
         spawn_center_btn 22 "ARENA 3: Warehouse"
-        spawn_center_btn 25 "<- BACK"
+        spawn_center_btn 25 "ENDLESS"
+        spawn_center_btn 28 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "1" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
         spawn_center_btn 19 "ARENA 2: Labyrinth" "true"
         spawn_center_btn 22 "ARENA 3: Warehouse"
-        spawn_center_btn 25 "<- BACK"
+        spawn_center_btn 25 "ENDLESS"
+        spawn_center_btn 28 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "2" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
         spawn_center_btn 19 "ARENA 2: Labyrinth"
         spawn_center_btn 22 "ARENA 3: Warehouse" "true"
-        spawn_center_btn 25 "<- BACK"
+        spawn_center_btn 25 "ENDLESS"
+        spawn_center_btn 28 "<- BACK"
 
     elif [ "$HIGHLIGHTINDEX" = "3" ]; then
         spawn_center_btn 16 "ARENA 1: Concrete Passage"
         spawn_center_btn 19 "ARENA 2: Labyrinth"
         spawn_center_btn 22 "ARENA 3: Warehouse"
-        spawn_center_btn 25 "<- BACK" "true"
+        spawn_center_btn 25 "ENDLESS" "true"
+        spawn_center_btn 28 "<- BACK"
+
+    elif [ "$HIGHLIGHTINDEX" = "4" ]; then
+        spawn_center_btn 16 "ARENA 1: Concrete Passage"
+        spawn_center_btn 19 "ARENA 2: Labyrinth"
+        spawn_center_btn 22 "ARENA 3: Warehouse"
+        spawn_center_btn 25 "ENDLESS"
+        spawn_center_btn 28 "<- BACK" "true"
     fi
 }
 
@@ -101,7 +113,7 @@ main()
             '[A')
                 if (( HIGHLIGHTINDEX > MINIDX )); then
                     ((HIGHLIGHTINDEX--))
-                    if ((MAXIDX != 3)); then
+                    if ((MAXIDX != 4)); then
                         draw
                     else
                         draw_levels
@@ -111,7 +123,7 @@ main()
             '[B')
                 if (( HIGHLIGHTINDEX < MAXIDX )); then
                     ((HIGHLIGHTINDEX++))
-                    if ((MAXIDX != 3)); then
+                    if ((MAXIDX != 4)); then
                         draw
                     else
                         draw_levels
@@ -122,28 +134,33 @@ main()
                 case "$HIGHLIGHTINDEX" in
                     '0') # Start BTN
                         # start
-                        if ((MAXIDX != 3)); then
+                        if ((MAXIDX != 4)); then
                             draw_levels
                         else
                             start TSTMAP5
                         fi
                     ;;
                     '1') # Credit BTN
-                        if ((MAXIDX != 3)); then
+                        if ((MAXIDX != 4)); then
                             draw_credits
                         else
                             start TSTMAP6
                         fi
                     ;;
-                    '2') # Exit BTN
-                        if ((MAXIDX != 3)); then
+                    '2')
+                        if ((MAXIDX != 4)); then
                             exit
                         else
                             start TSTMAP7
                         fi
                     ;;
-                    '3') # Exit BTN
-                        if ((MAXIDX == 3)); then
+                    '3')
+                        if ((MAXIDX == 4)); then
+                            start MAP_ENDLESS
+                        fi
+                    ;;
+                    '4') # Exit BTN
+                        if ((MAXIDX == 4)); then
                             MAXIDX=2
                             HIGHLIGHTINDEX=0
                             draw
