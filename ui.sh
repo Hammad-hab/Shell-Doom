@@ -14,7 +14,8 @@ set_cursor_position() {
 }
 
 clear_screen() {
-    printf '\033[2J\033[H'
+    clear
+    # printf '\033[2J\033[H'
 }
 
 hide_cursor() {
