@@ -20,7 +20,11 @@ draw_map_perview() {
     for((y=0;y<${#MAP[@]};y++)); do
         for ((x=0;x<${#MAP[y]};x++)) do
             CURRENT_TILE="${MAP[y]:x:1}"
-            echo "$CURRENT_TILE"
+            set_cursor_position "$x" "$y"
+            case "$CURRENT_TILE" in
+                0) printf "  " ;;
+                1) printf "${BG_BRIGHT_RED}x${RESET}" ;;
+            esac
         done
         printf "\n"
     done
