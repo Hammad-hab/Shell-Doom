@@ -1,6 +1,6 @@
 # SHEBANG! (aka shell doom)
 <img src="docs/ss1.png"/>
-This is an implementation of a doom-inspired game in bash and awk (most of the rendering stuff is in awk btw).
+This is an implementation of a doom-inspired game in bash and awk (most of the rendering stuff is in awk btw). It was built on zorinos (/bin/bash version 5.2.1 )
 Nothing too fancy, it uses the raycasting and sprite rendering techniques written in these articles:
 
 [https://lodev.org/cgtutor/raycasting.html](https://lodev.org/cgtutor/raycasting.html)
