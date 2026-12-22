@@ -75,6 +75,13 @@ select_difficulty() {
 
 start()
 {
+    select_difficulty
+        if [ "$DIFFICULTY" = "BACK" ]; then
+            draw_levels
+            return
+        fi
+
+    local -n MAP="$1_$DIFFICULTY"
     local -n MAP=$1
     stty -echo -icanon min 0 time 0
 
@@ -84,8 +91,6 @@ start()
     height=$(awk -v h="$height" 'BEGIN {printf "%d", h*2.0}')
     # height=48
     # width=80
-    spawn_center_btn 16 "EASY"
-    spawn_center_btn 16 "HARD"
     awk -v argw="$width" -v argh="$height" -v rawMap="$(inline MAP)" -f textures/load_texture.awk -f renderer.awk
     status=$?
     if [ "$status" -eq 1 ]; then
